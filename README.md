@@ -46,6 +46,8 @@ Las vistas de escritorio y móvil proceden de sesiones de prueba con datos ficti
 
 ## Pruebas
 
+**Resultado de la entrega (3 de diciembre de 2026).** Pasaron 37 pruebas JUnit y 277 comprobaciones HTTP con PostgreSQL temporal. De estas últimas, 101 corresponden a la suite principal, 48 a consultas, 34 al benchmark, 56 a funciones sociales y 38 a reacciones.
+
 Desde la raíz del repositorio, ejecuta la suite principal. Crea un PostgreSQL temporal, compila el backend con Maven Wrapper, ejecuta JUnit y comprueba el contrato HTTP, el registro SOAP y la persistencia tras reiniciar la aplicación.
 
 ```bash
