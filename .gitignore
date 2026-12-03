@@ -1,0 +1,16 @@
+/target/
+/backend/target/
+/frontend/dist/
+/.runtime/
+.env
+*.log
+node_modules/
+.idea/
+*.iml
+__pycache__/
+.env.*
+!.env.example
+.vscode/
+.DS_Store
+*.py[cod]
+/docs/evidencias/

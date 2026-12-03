@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ec.edu.naviwired.publicacion.mapper.PublicacionConsultaMapper">
+  <resultMap id="publicacion" type="ec.edu.naviwired.publicacion.model.Publicacion">
+    <constructor>
+      <idArg column="id" javaType="java.lang.Long"/>
+      <arg column="usuario_id" javaType="java.lang.Long"/>
+      <arg column="alias" javaType="java.lang.String"/>
+      <arg column="contenido" javaType="java.lang.String"/>
+      <arg column="creado_en" javaType="java.lang.String" typeHandler="ec.edu.naviwired.shared.mybatis.InstantStringTypeHandler"/>
+      <arg column="editado_en" javaType="java.lang.String" typeHandler="ec.edu.naviwired.shared.mybatis.InstantStringTypeHandler"/>
+      <arg column="avatar_url" javaType="java.lang.String"/>
+      <arg column="likes" javaType="_long"/>
+      <arg column="dislikes" javaType="_long"/>
+      <arg column="mi_reaccion" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+  <sql id="origen">
+    FROM publicacion p JOIN usuario u ON u.id=p.usuario_id
+    LEFT JOIN publicacion_reaccion propia ON propia.publicacion_id=p.id AND propia.usuario_id=#{lector}
+  </sql>
+  <sql id="filtros">
+    <where>
+      <if test="consulta.buscar != ''">AND strpos(lower(concat_ws(' ',p.contenido,u.alias)),#{consulta.buscar}) &gt; 0</if>
+      <if test="consulta.autorId != null">AND p.usuario_id=#{consulta.autorId}</if>
+      <choose>
+        <when test="consulta.reaccion == 'like' or consulta.reaccion == 'dislike'">AND propia.tipo=#{consulta.reaccion}</when>
+        <when test="consulta.reaccion == 'sin-reaccion'">AND propia.tipo IS NULL</when>
+        <otherwise><!-- Todas las publicaciones, con o sin reacción propia. --></otherwise>
+      </choose>
+    </where>
+  </sql>
+  <select id="listar" resultMap="publicacion" timeout="10">
+    SELECT p.*,u.alias,
+      CASE WHEN i.version IS NULL THEN NULL ELSE concat('/api/perfiles/',p.usuario_id,'/avatar?v=',i.version) END AS avatar_url,
+      r.likes,r.dislikes,propia.tipo AS mi_reaccion
+    <include refid="origen"/>
+    LEFT JOIN perfil_imagen i ON i.usuario_id=p.usuario_id AND i.tipo='avatar'
+    LEFT JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE tipo='like') AS likes,
+             count(*) FILTER (WHERE tipo='dislike') AS dislikes
+      FROM publicacion_reaccion WHERE publicacion_id=p.id
+    ) r ON true
+    <include refid="filtros"/>
+    ORDER BY
+    <choose>
+      <when test="consulta.orden == 'likes'">r.likes</when>
+      <when test="consulta.orden == 'dislikes'">r.dislikes</when>
+      <otherwise>p.id</otherwise>
+    </choose>
+    <choose><when test="consulta.direccion == 'asc'">ASC</when><otherwise>DESC</otherwise></choose>,p.id DESC
+    LIMIT #{consulta.paginacion.tamano} OFFSET #{consulta.paginacion.desplazamiento}
+  </select>
+  <select id="contar" resultType="long" timeout="10">
+    SELECT count(*) <include refid="origen"/> <include refid="filtros"/>
+  </select>
+</mapper>

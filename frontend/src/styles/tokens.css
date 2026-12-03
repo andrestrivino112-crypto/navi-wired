@@ -1,0 +1,22 @@
+:root {
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  color: #e1f2ff;
+  background: #020b25;
+  font-synthesis: none;
+  --ink: #e1f2ff;
+  --muted: #a9c5dd;
+  --accent: #76e5ff;
+  --line: #356785;
+  --panel: #0a223f;
+  --danger: #ffb7ba;
+  --mono: 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --serif: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --crt: 0;
+}
+body[data-accent='cian'] {
+  --accent: #81f3dc;
+}
+body[data-accent='ambar'] {
+  --accent: #ffd59c;
+}

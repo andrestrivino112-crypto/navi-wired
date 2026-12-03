@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ec.edu.naviwired.cliente.mapper.ClienteConsultaMapper">
+  <sql id="filtros">
+    <where>
+      <if test="consulta.buscar != ''">
+        <choose>
+          <when test="consulta.campo == 'nombre'">strpos(lower(nombre),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'apellido'">strpos(lower(apellido),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'correo'">strpos(lower(correo),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'telefono'">strpos(telefono,#{consulta.buscar}) &gt; 0</when>
+          <otherwise>strpos(lower(concat_ws(' ',nombre,apellido,correo,telefono)),#{consulta.buscar}) &gt; 0</otherwise>
+        </choose>
+      </if>
+    </where>
+  </sql>
+  <select id="listar" resultType="ec.edu.naviwired.cliente.model.Cliente" timeout="10">
+    SELECT id,nombre,apellido,correo,telefono FROM cliente
+    <include refid="filtros"/>
+    ORDER BY
+    <choose>
+      <when test="consulta.orden == 'nombre'">lower(nombre)</when>
+      <when test="consulta.orden == 'apellido'">lower(apellido)</when>
+      <when test="consulta.orden == 'correo'">correo</when>
+      <otherwise>id</otherwise>
+    </choose>
+    <choose><when test="consulta.direccion == 'desc'">DESC</when><otherwise>ASC</otherwise></choose>,id ASC
+    LIMIT #{consulta.paginacion.tamano} OFFSET #{consulta.paginacion.desplazamiento}
+  </select>
+  <select id="contar" resultType="long" timeout="10">
+    SELECT count(*) FROM cliente <include refid="filtros"/>
+  </select>
+</mapper>

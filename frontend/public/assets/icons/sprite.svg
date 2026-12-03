@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+<symbol id="contacts" viewBox="0 0 32 32"><path d="M8 5h19v23H8zM4 9h7M4 15h7M4 21h7"/><circle cx="18" cy="13" r="3"/><path d="M12 23v-2c0-5 12-5 12 0v2z"/></symbol>
+<symbol id="feed" viewBox="0 0 32 32"><path d="M5 5h22v18H14l-7 5v-5H5zM10 11h12M10 16h8"/></symbol>
+<symbol id="chat" viewBox="0 0 32 32"><path d="M8 8h16v17H8zM11 4v4M21 4v4M4 12h4M24 12h4M4 21h4M24 21h4M12 29v-4M20 29v-4M12 19h8"/><path d="M12 13h1v1h-1zM19 13h1v1h-1z"/></symbol>
+<symbol id="settings" viewBox="0 0 32 32"><path d="M5 9h22M5 16h22M5 23h22"/><path fill="#278ac0" d="M10 6h4v6h-4zM20 13h4v6h-4zM9 20h4v6H9z"/></symbol>
+<symbol id="search" viewBox="0 0 32 32"><circle cx="13" cy="13" r="7"/><path d="m19 19 8 8"/></symbol>
+<symbol id="key" viewBox="0 0 32 32"><circle cx="12" cy="12" r="6"/><path d="m16 16 10 10M23 23l3-3M20 20l3-3"/></symbol>
+<symbol id="edit" viewBox="0 0 32 32"><path d="m7 20 14-14 5 5-14 14-7 2zM18 9l5 5M5 29h23"/></symbol>
+<symbol id="trash" viewBox="0 0 32 32"><path d="M7 9h18l-1 19H8zM5 9h22M12 9V4h8v5M13 14v9M19 14v9"/></symbol>
+<symbol id="detail" viewBox="0 0 32 32"><path d="M5 4h22v24H5zM10 10h12M10 16h12M10 22h6"/></symbol>
+</svg>

@@ -1,0 +1,33 @@
+.session-actions {
+  position: relative;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.window-titlebar .logout-button {
+  min-height: 44px;
+  padding: 7px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #effcff;
+  border-color: #96eaff #185271 #082a4a #6db8d1;
+  background: linear-gradient(#276c91, #123d69 49%, #0b2b56 50%, #164572);
+}
+.logout-error {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 7px);
+  right: 0;
+  width: min(340px, calc(100vw - 30px));
+  padding: 15px;
+  border: 1px solid #e2a8bc;
+  background: #102344;
+  box-shadow: 3px 5px 0 #0009;
+  color: #ffe4ef;
+  font-size: 14px;
+  white-space: normal;
+  text-shadow: none;
+}
+.logout-error p { margin-bottom: 5px; }
+@media (max-width: 720px) {
+  .window-titlebar .logout-button { padding-inline: 9px; gap: 6px; }
+}

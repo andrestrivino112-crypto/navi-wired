@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ec.edu.naviwired.social.mapper.PersonaConsultaMapper">
+  <sql id="filtros">
+    <where>
+      u.id &lt;&gt; #{lector}
+      <if test="consulta.buscar != ''">AND strpos(lower(u.alias),#{consulta.buscar}) &gt; 0</if>
+    </where>
+  </sql>
+  <select id="listar" resultType="ec.edu.naviwired.social.model.Persona" timeout="10">
+    SELECT u.id,u.alias,u.descripcion,
+      CASE WHEN i.version IS NULL THEN NULL ELSE concat('/api/perfiles/',u.id,'/avatar?v=',i.version) END AS avatar_url
+    FROM usuario u LEFT JOIN perfil_imagen i ON i.usuario_id=u.id AND i.tipo='avatar'
+    <include refid="filtros"/>
+    ORDER BY <choose><when test="consulta.orden == 'id'">u.id</when><otherwise>u.alias</otherwise></choose>
+    <choose><when test="consulta.direccion == 'desc'">DESC</when><otherwise>ASC</otherwise></choose>,u.id ASC
+    LIMIT #{consulta.paginacion.tamano} OFFSET #{consulta.paginacion.desplazamiento}
+  </select>
+  <select id="contar" resultType="long" timeout="10">
+    SELECT count(*) FROM usuario u <include refid="filtros"/>
+  </select>
+</mapper>

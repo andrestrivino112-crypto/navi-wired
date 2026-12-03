@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:naviwired:cedula"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             targetNamespace="urn:naviwired:cedula" name="Cedula">
+  <documentation>Valida el número según las reglas del taller. El POST requiere la cookie y X-CSRF-Token de GET /api/auth/sesion.</documentation>
+  <types>
+    <xs:schema targetNamespace="urn:naviwired:cedula" elementFormDefault="qualified">
+      <xs:complexType name="NumeroCedula"><xs:sequence>
+          <xs:element name="numero" type="xs:string"/>
+      </xs:sequence></xs:complexType>
+      <xs:element name="ValidarCedula" type="tns:NumeroCedula"/>
+      <xs:element name="ComprobarFormato" type="tns:NumeroCedula"/>
+      <xs:element name="ComprobarFormatoResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="valida" type="xs:boolean"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="ValidarCedulaResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="valida" type="xs:boolean"/>
+          <xs:element name="retoId" type="xs:string" minOccurs="0"/>
+          <xs:element name="pregunta" type="xs:string" minOccurs="0"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="Solicitud"><part name="parameters" element="tns:ValidarCedula"/></message>
+  <message name="Respuesta"><part name="parameters" element="tns:ValidarCedulaResponse"/></message>
+  <message name="ConsultaFormato"><part name="parameters" element="tns:ComprobarFormato"/></message>
+  <message name="ResultadoFormato"><part name="parameters" element="tns:ComprobarFormatoResponse"/></message>
+  <portType name="CedulaPortType">
+    <operation name="ComprobarFormato"><input message="tns:ConsultaFormato"/><output message="tns:ResultadoFormato"/></operation>
+    <operation name="ValidarCedula"><input message="tns:Solicitud"/><output message="tns:Respuesta"/></operation>
+  </portType>
+  <binding name="CedulaBinding" type="tns:CedulaPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="ComprobarFormato">
+      <soap:operation soapAction="urn:naviwired:cedula:ComprobarFormato"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="ValidarCedula">
+      <soap:operation soapAction="urn:naviwired:cedula:ValidarCedula"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="CedulaService"><port name="CedulaPort" binding="tns:CedulaBinding">
+    <soap:address location="/api/soap/cedula"/>
+  </port></service>
+</definitions>

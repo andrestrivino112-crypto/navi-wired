@@ -1,0 +1,359 @@
+.contacts-panel {
+  overflow: hidden;
+}
+.table-toolbar {
+  display: flex;
+  gap: 14px;
+  padding: 19px;
+}
+.table-toolbar > label {
+  flex: 1;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 740px;
+  text-align: left;
+}
+.table-scroll th {
+  padding: 14px 16px;
+  font: 10px var(--mono);
+  color: #a6cee3;
+  background: #143853;
+  letter-spacing: 0.5px;
+  border-block: 1px solid #436681;
+}
+.table-scroll td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #2e506a;
+  color: #d3e7f5;
+  font-size: 14px;
+}
+.table-scroll tr:nth-child(even) {
+  background: #16385438;
+}
+.table-scroll tr:hover {
+  background: #164d6366;
+}
+.table-scroll td:nth-child(4) {
+  overflow-wrap: anywhere;
+  max-width: 250px;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+.row-actions .icon-button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px;
+  background: #133c56;
+}
+.row-actions .delete {
+  color: #e8b1b6;
+}
+.panel-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 19px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  background: #102d46;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 15px;
+}
+.feed-column {
+  width: min(900px, 100%);
+  margin: 0 auto;
+}
+.post-composer {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.post-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.post-heading > strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.post-heading > .small-tag {
+  margin-left: auto;
+}
+.post-heading h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.post-heading time {
+  font-size: 11px;
+  color: #a3c4dc;
+}
+.post-heading > div {
+  min-width: 0;
+}
+.post-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 13px;
+  margin-top: 12px;
+}
+.post-composer-actions small {
+  margin-right: auto;
+  font-size: 11px;
+  color: #9fc1d6;
+}
+.post {
+  padding: 24px;
+  margin-bottom: 18px;
+}
+.post > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+.post-actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 16px;
+  border-top: 1px solid #315772;
+  padding-top: 5px;
+}
+.post-actions button {
+  font-size: 12px;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.settings-block {
+  padding: 23px;
+}
+.settings-block h2 {
+  margin-bottom: 20px;
+}
+.settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.settings-block form > label {
+  margin-bottom: 19px;
+}
+.settings-block form > button {
+  margin-top: 2px;
+}
+.profile-preview {
+  border: 1px solid #3c6981;
+  background: #0c2841;
+  margin-bottom: 24px;
+}
+.profile-banner {
+  height: 130px;
+  background:
+    radial-gradient(ellipse at top, #1b6f9299, transparent),
+    linear-gradient(125deg, #124b7a, #0b2349);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.profile-banner > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-banner > span {
+  font: 8px var(--mono);
+  color: #9ddbec;
+  letter-spacing: 2px;
+}
+.profile-identity {
+  padding: 0 20px 17px;
+}
+.profile-identity > .avatar {
+  margin-top: -35px;
+  position: relative;
+  border: 3px solid #133d58;
+  box-shadow: 0 0 0 1px #68bdd7;
+  margin-bottom: 12px;
+}
+.profile-identity > strong {
+  display: block;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.profile-identity > p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.image-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.image-actions > div {
+  min-width: 0;
+  flex: 1;
+}
+.image-actions > div > small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+.image-actions .text-button {
+  font-size: 11px;
+  padding-left: 0;
+}
+.file-button {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.file-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.settings-block > .hint {
+  margin-bottom: 0;
+}
+.checkbox-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-weight: 400;
+}
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  accent-color: #64c4df;
+}
+.checkbox-row small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+.settings-block input[type='range'] {
+  box-shadow: none;
+  accent-color: var(--accent);
+  padding: 0;
+}
+.account-section {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 21px 24px;
+}
+.account-section strong {
+  font-size: 15px;
+}
+.account-section p {
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+.account-section > button {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .settings-block {
+    padding: 20px;
+  }
+  .profile-banner {
+    height: 150px;
+  }
+}
+@media (max-width: 720px) {
+  .table-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .table-toolbar > button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .table-toolbar > button > svg {
+    display: none;
+  }
+  .panel-footer {
+    font-size: 9px;
+    padding: 12px;
+  }
+  .panel-footer > span:last-child {
+    display: none;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .post-composer,
+  .post {
+    padding: 17px;
+  }
+  .post-heading > .small-tag {
+    font-size: 7px;
+    padding: 4px;
+  }
+  .post-heading > strong {
+    font-size: 12px;
+  }
+  .post-composer-actions {
+    flex-wrap: wrap;
+  }
+  .post-composer-actions .primary {
+    font-size: 13px;
+  }
+  .post > p {
+    font-size: 16px;
+  }
+  .settings-block {
+    padding: 17px;
+  }
+  .settings-grid,
+  .settings-column {
+    gap: 17px;
+  }
+  .account-section {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  .modal-body {
+    padding: 19px;
+  }
+}
