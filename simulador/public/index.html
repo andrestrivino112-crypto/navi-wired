@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema externo simulado · cliente SOAP de NAVI WIRED</title>
+  <link rel="icon" type="image/svg+xml" href="./icono.svg">
+  <link rel="stylesheet" href="./externo.css">
+</head>
+<body>
+  <header class="banda">
+    <div>
+      <p class="etiqueta">Sistema externo simulado</p>
+      <h1>Facturación remota</h1>
+    </div>
+    <p class="aviso">Esta pantalla no es NAVI WIRED: es otra aplicación, con su propio servidor y puerto. Representa otro sistema que solo habla con NAVI por SOAP, usando el contrato WSDL que NAVI publica.</p>
+  </header>
+
+  <main>
+    <section class="tarjeta" aria-labelledby="t-conexion">
+      <h2 id="t-conexion"><span class="paso">1</span> Conexión con NAVI</h2>
+      <div class="rejilla-campos">
+        <label for="clave">Clave del sistema externo
+          <input id="clave" type="password" autocomplete="off" spellcheck="false" placeholder="Valor de NAVI_SOAP_KEY" aria-describedby="clave-ayuda">
+          <small id="clave-ayuda">Va en la cabecera X-Api-Key. Solo se guarda en esta página; si recargas, hay que escribirla otra vez. Si no definiste NAVI_SOAP_KEY, el backend imprime una clave generada en la terminal donde se arrancó.</small>
+        </label>
+        <label for="sistema">Sistema que envía los datos
+          <select id="sistema">
+            <option value="SIM-FACT">SIM-FACT · Facturación simulada</option>
+            <option value="SIM-SUCURSAL">SIM-SUCURSAL · Sucursal remota simulada</option>
+            <option value="SIM-TIENDA">SIM-TIENDA · Tienda en línea simulada</option>
+            <option value="SIM-BANCO">SIM-BANCO · Banco aliado simulado</option>
+          </select>
+        </label>
+      </div>
+      <div class="contrato" aria-live="polite">
+        <p><strong>Contrato WSDL:</strong> <span id="wsdl-estado">cargando…</span></p>
+        <p id="wsdl-detalle" hidden>
+          Servicio en <code id="wsdl-direccion"></code> · operaciones: <span id="wsdl-operaciones"></span>
+        </p>
+        <button type="button" id="wsdl-recargar" class="secundario">Volver a leer el contrato</button>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-consultar">
+      <h2 id="t-consultar"><span class="paso">2</span> Consultar</h2>
+      <p class="nota">Sin criterios devuelve el total de registros de este sistema. Con código o correo, devuelve hasta 20 coincidencias.</p>
+      <form id="form-consultar" novalidate>
+        <div class="rejilla-campos">
+          <label for="c-codigoExterno"><span>Código externo <small>· opcional</small></span>
+            <input id="c-codigoExterno" data-campo="codigoExterno" data-opcional autocomplete="off" maxlength="40" aria-describedby="c-codigoExterno-nota">
+            <small id="c-codigoExterno-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+          <label for="c-correo"><span>Correo <small>· opcional</small></span>
+            <input id="c-correo" data-campo="correo" data-opcional type="email" autocomplete="off" maxlength="120" aria-describedby="c-correo-nota">
+            <small id="c-correo-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+        </div>
+        <button type="submit" id="c-enviar">Consultar</button>
+      </form>
+      <div id="c-resultado" class="resultado" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-registrar">
+      <h2 id="t-registrar"><span class="paso">3</span> Registrar un registro</h2>
+      <form id="form-registrar" novalidate>
+        <div class="rejilla-campos">
+          <label for="r-codigoExterno">Código externo
+            <input id="r-codigoExterno" data-campo="codigoExterno" required autocomplete="off" maxlength="40" aria-describedby="r-codigoExterno-nota">
+            <small id="r-codigoExterno-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+          <label for="r-correo">Correo
+            <input id="r-correo" data-campo="correo" required type="email" autocomplete="off" maxlength="120" aria-describedby="r-correo-nota">
+            <small id="r-correo-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+          <label for="r-nombre">Nombre
+            <input id="r-nombre" data-campo="nombre" required autocomplete="off" maxlength="80" aria-describedby="r-nombre-nota">
+            <small id="r-nombre-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+          <label for="r-apellido">Apellido
+            <input id="r-apellido" data-campo="apellido" required autocomplete="off" maxlength="80" aria-describedby="r-apellido-nota">
+            <small id="r-apellido-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+          <label for="r-telefono"><span>Teléfono <small>· opcional</small></span>
+            <input id="r-telefono" data-campo="telefono" data-opcional type="tel" autocomplete="off" maxlength="20" aria-describedby="r-telefono-nota">
+            <small id="r-telefono-nota" class="nota-campo" aria-live="polite"></small>
+          </label>
+        </div>
+        <label class="casilla" for="sin-validar">
+          <input id="sin-validar" type="checkbox">
+          <span>Enviar sin validar <small>· salta las reglas de esta pantalla para ver cómo NAVI responde con un SOAP Fault cuando el dato es inválido.</small></span>
+        </label>
+        <button type="submit" id="r-enviar" disabled>Registrar en NAVI</button>
+      </form>
+      <div id="r-resultado" class="resultado" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-carga">
+      <h2 id="t-carga"><span class="paso">4</span> Carga masiva</h2>
+      <p class="nota">Genera registros sintéticos y los envía por lotes. Cada lote es una llamada <code>Registrar</code>; NAVI admite hasta 2 000 por llamada y solo procesa 2 lotes a la vez. Si está ocupado responde «reintente» y esta pantalla espera y vuelve a intentar. Reenviar es seguro: los repetidos se cuentan como duplicados.</p>
+      <div class="rejilla-campos tres">
+        <label for="total">Registros
+          <input id="total" type="number" min="1" max="1000000" step="1" value="200000">
+        </label>
+        <label for="tamano">Por lote
+          <input id="tamano" type="number" min="1" max="2000" step="1" value="2000">
+        </label>
+        <label for="paralelo">Lotes en paralelo
+          <input id="paralelo" type="number" min="1" max="4" step="1" value="2">
+        </label>
+      </div>
+      <div class="acciones">
+        <button type="button" id="iniciar">Iniciar carga</button>
+        <button type="button" id="pausar" class="secundario" disabled>Pausar</button>
+        <button type="button" id="cancelar" class="secundario" disabled>Cancelar</button>
+      </div>
+      <div class="barra" id="barra" role="progressbar" aria-label="Progreso de la carga" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="barra-relleno"></span></div>
+      <p id="carga-estado" class="resultado" role="status" aria-live="polite">Sin carga en curso.</p>
+      <dl class="cifras" id="cifras">
+        <div><dt>Lotes</dt><dd id="cifra-lotes">0 / 0</dd></div>
+        <div><dt>Insertados</dt><dd id="cifra-insertados">0</dd></div>
+        <div><dt>Duplicados</dt><dd id="cifra-duplicados">0</dd></div>
+        <div><dt>Rechazados</dt><dd id="cifra-rechazados">0</dd></div>
+        <div><dt>Reintentos</dt><dd id="cifra-reintentos">0</dd></div>
+        <div><dt>Velocidad</dt><dd id="cifra-velocidad">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="tarjeta ancha" aria-labelledby="t-bitacora">
+      <h2 id="t-bitacora"><span class="paso">5</span> Bitácora de llamadas</h2>
+      <p class="nota">Las últimas 50. Los mensajes largos se recortan aquí; se envían completos.</p>
+      <ol id="bitacora" class="bitacora" reversed></ol>
+    </section>
+  </main>
+
+  <script type="module" src="./externo.js"></script>
+</body>
+</html>

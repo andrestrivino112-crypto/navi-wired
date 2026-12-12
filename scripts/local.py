@@ -12,12 +12,13 @@ import time
 import urllib.request
 import webbrowser
 from local_ai import configure
-from support import ROOT, postgres, database, run, stop, frontend
+from support import ROOT, postgres, database, run, stop, frontend, simulador
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--academico', action='store_true', help='Permitir CRUD Cliente sin sesión, solo en loopback')
 parser.add_argument('--port', type=int, default=8086, help='Puerto del frontend')
 parser.add_argument('--backend-port', type=int, default=int(os.getenv('NAVI_BACKEND_PORT', '8087')))
+parser.add_argument('--simulador-port', type=int, default=int(os.getenv('NAVI_SIMULADOR_PORT', '8088')), help='Puerto del sistema externo simulado (SOAP)')
 parser.add_argument('--backend-only', action='store_true', help='Iniciar solo API, PostgreSQL y Ollama')
 parser.add_argument('--stop-db', action='store_true')
 parser.add_argument('--open', action='store_true', help='Abrir el inicio de sesión en el navegador')
@@ -26,10 +27,10 @@ runtime = ROOT / '.runtime'
 if args.stop_db:
     run(['pg_ctl', '-D', str(runtime / 'postgres/data'), '-m', 'fast', '-w', 'stop'])
     sys.exit(0)
-if not (1 <= args.port <= 65535 and 1 <= args.backend_port <= 65535):
+if not (1 <= args.port <= 65535 and 1 <= args.backend_port <= 65535 and 1 <= args.simulador_port <= 65535):
     parser.error('Puerto fuera de rango')
-if not args.backend_only and args.port == args.backend_port:
-    parser.error('Frontend y backend necesitan puertos distintos')
+if not args.backend_only and len({args.port, args.backend_port, args.simulador_port}) < 3:
+    parser.error('Frontend, backend y simulador necesitan puertos distintos')
 public_port = args.backend_port if args.backend_only else args.port
 if not args.backend_only:
     run([sys.executable, str(ROOT / 'frontend/build.py')])
@@ -50,7 +51,7 @@ try:
         sys.exit(0)
 except (OSError, ValueError):
     pass
-for port in ({args.backend_port} if args.backend_only else {args.port, args.backend_port}):
+for port in ({args.backend_port} if args.backend_only else {args.port, args.backend_port, args.simulador_port}):
     with socket.socket() as probe:
         if probe.connect_ex(('127.0.0.1', port)) == 0:
             sys.exit(f'El puerto {port} está ocupado. Use --port o --backend-port con otro puerto.')
@@ -59,14 +60,16 @@ configure(env)
 run([str(ROOT / 'mvnw'), '-q', '-DskipTests', 'package'])
 env.update(DEBUG='false', SERVER_ADDRESS='127.0.0.1', SERVER_PORT=str(args.backend_port), SPRING_PROFILES_ACTIVE='academico' if args.academico else 'dev')
 print(f'Backend API: http://127.0.0.1:{args.backend_port} · modo {env["SPRING_PROFILES_ACTIVE"]}', flush=True)
-print('PostgreSQL privado en .runtime/. Ctrl+C detiene frontend y backend; los datos permanecen.', flush=True)
+print('PostgreSQL privado en .runtime/. Ctrl+C detiene frontend, simulador y backend; los datos permanecen.', flush=True)
 artifact = runtime / f'app-{os.getpid()}.jar'
 shutil.copy2(ROOT / 'backend/target/navi-wired-1.0.0.jar', artifact)
 process = subprocess.Popen(['java', '-jar', str(artifact)], cwd=ROOT, env=env)
 web_process = None
+sim_process = None
 stopping = False
 
 def shutdown():
+    stop(sim_process)
     stop(web_process)
     stop(process)
 
@@ -91,6 +94,8 @@ try:
         sys.exit('El backend no respondió durante el arranque.')
     if not args.backend_only:
         web_process = frontend(args.backend_port, args.port, runtime / 'frontend.log')
+        sim_process = simulador(args.backend_port, args.simulador_port, runtime / 'simulador.log')
+        print(f'Sistema externo simulado (SOAP): http://127.0.0.1:{args.simulador_port}', flush=True)
     print(f'NAVI WIRED: http://127.0.0.1:{public_port}', flush=True)
     if args.open:
         webbrowser.open(f'http://127.0.0.1:{public_port}')
