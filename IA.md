@@ -7,7 +7,7 @@ NAVI WIRED es un proyecto académico de Lenguajes II. Este documento declara qu�
 | Herramienta | Para qué se usó |
 | --- | --- |
 | Claude Code (Anthropic), modelo Claude Sonnet 5.5 | Asistente de programación en el entorno del estudiante. Hizo el trabajo descrito abajo (11 de diciembre de 2026). |
-| Herramienta de generación de imágenes | Fondo `frontend/public/assets/images/wired-blue.png`. |
+| Herramienta de generación de imágenes | Fondo `frontend/public/assets/images/wired-blue.png`, según `docs/diseno-copland.md` («Arte de fondo»), que conserva el prompt. |
 | Consulta de documentación técnica (Context7) | Búsquedas de documentación de Spring Boot. No se envió código ni datos del proyecto. |
 
 ## Ampliación SOAP y carga masiva: qué hizo la IA
@@ -17,7 +17,7 @@ El trabajo del 11 de diciembre de 2026 se hizo en rondas, a petición del estudi
 1. **SOAP y carga masiva.** El estudiante pidió un servicio SOAP para un sistema externo simulado, capaz de recibir 200 000 registros sin colapsar, sin modificar lo que ya estaba hecho. La IA propuso un diseño, el estudiante lo aprobó antes de escribir código y la IA lo implementó con desarrollo guiado por pruebas, en tablas propias.
 2. **Tres capas y SOLID.** El estudiante pidió reorganizarlo. La IA auditó su módulo, separó filtros, servicio, validación y repositorios y añadió una prueba que lee los `import`.
 3. **Cumplir la rúbrica.** El estudiante autorizó modificar el código existente. El sistema externo pasó a registrar en la misma tabla `cliente` que usa el CRUD, a través del mismo `ClienteService`; desaparecieron las tablas propias de la primera ronda.
-4. **Publicación.** El estudiante pidió subir el trabajo al repositorio. La IA adaptó tres scripts de verificación que aún usaban el esquema anterior, actualizó la documentación e hizo el commit y el push.
+4. **Publicación.** El estudiante pidió subir el trabajo al repositorio. La IA adaptó los scripts de verificación que aún usaban el esquema anterior, actualizó la documentación e hizo el commit y el push.
 
 **Código existente modificado en la ronda 3:**
 
@@ -37,15 +37,15 @@ El trabajo del 11 de diciembre de 2026 se hizo en rondas, a petición del estudi
 - `python3 scripts/test-externo.py --arranque`: 40 pruebas y arranque del JAR con la semilla.
 - `node --test simulador/test/soap.test.mjs` (11 pruebas) y `python3 -m unittest discover -s simulador/test` (9 pruebas).
 - `python3 scripts/verify-soap-masivo.py`: 200 000 registros por SOAP contra el JAR real con heap de 384 MB. Terminó en 7,0 s, el reenvío insertó 0, la API respondió siempre (máximo 67 ms) y con 12 lotes simultáneos hubo 10 respuestas 503 y 2 aceptadas.
-- Pruebas en Chromium de Contactos (origen, errores por campo, **Guardar**) y del simulador (registro, consulta y SOAP Fault). Los scripts de navegador son herramientas locales y no están en el repositorio.
+- Pruebas en Chromium de Contactos (origen, errores por campo, **Guardar**) y del simulador (registro, consulta y SOAP Fault). Los scripts están en `scripts/`.
 
 ## Uso de IA dentro del producto
 
-El chat tiene un proveedor de reglas y, opcionalmente, un modelo local de Ollama. El servicio SOAP externo no usa IA.
+El chat tiene un proveedor de reglas y, opcionalmente, un modelo local de Ollama (`docs/arquitectura.md`). El servicio SOAP externo no usa IA.
 
 ## Trabajo anterior a esta ampliación
 
-El historial de Git tiene dos commits del 3 de diciembre de 2026 y no indica con qué herramienta se escribió cada archivo anterior. Lo que consta es el fondo generado con IA.
+El historial de Git tiene dos commits del 3 de diciembre de 2026 y no indica con qué herramienta se escribió cada archivo anterior. Lo que el repositorio declara expresamente es el fondo generado con IA. `docs/requisitos-taller.md` está redactado como informe de un asistente.
 
 ## Límites y responsabilidad
 

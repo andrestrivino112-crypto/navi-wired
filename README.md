@@ -13,7 +13,7 @@ Proyecto académico de **Lenguajes II**. NAVI WIRED integra un directorio de con
 | Consultas y persistencia | [Esquema SQL](backend/src/main/resources/schema.sql) · [bd.sql completo](docs/bd.sql) · [Mappers MyBatis](backend/src/main/resources/mappers) | Los filtros (incluido el de origen), el orden y la paginación de contactos, publicaciones y personas se resuelven en PostgreSQL. |
 | Benchmark de usuarios | [Controladores Java](backend/src/main/java/ec/edu/naviwired/benchmark/controller) · [Medición en React](frontend/src/features/benchmark/api.js) | Desde **Amigos → Benchmark de usuarios**, comparar Spring MVC y un servlet manual sobre la misma consulta. La interfaz muestra mediana y p95 y permite descargar las muestras. |
 | SOAP externo y 200 000 registros | [WSDL](backend/src/main/resources/wsdl/externo.wsdl) · [Endpoint](backend/src/main/java/ec/edu/naviwired/externo/soap/ExternoEndpoint.java) · [Sistema externo simulado](simulador/public/index.html) | Seguir [Cómo demostrar todo](#cómo-demostrar-todo-guía-para-calificar), pasos 2 y 3. |
-| Tres capas y SOLID | [Arquitectura](docs/soap-externo.md#arquitectura-tres-capas-y-solid) · [Prueba de capas](backend/src/test/java/ec/edu/naviwired/ArquitecturaTest.java) | La prueba lee los `import` y falla si el negocio importa SOAP, servlets o JDBC. |
+| Tres capas y SOLID | [Arquitectura del SOAP](docs/soap-externo.md#arquitectura-tres-capas-y-solid) · [Arquitectura general](docs/arquitectura.md) · [Prueba de capas](backend/src/test/java/ec/edu/naviwired/ArquitecturaTest.java) | La prueba lee los `import` y falla si el negocio importa SOAP, servlets o JDBC. |
 | Declaración de IA | [IA.md](IA.md) | Herramientas usadas, qué hicieron, qué se modificó y cómo se verificó. |
 
 ## Ejecutar en local
@@ -166,6 +166,8 @@ Cada comando crea su propio PostgreSQL temporal y no toca los datos de la demost
 | `python3 -m unittest discover -s simulador/test` | El servidor del sistema externo | 9 pruebas |
 | `python3 scripts/verify-soap-masivo.py` | 200 000 registros por SOAP, reenvío, saturación y reinicio | `TODO CORRECTO` |
 | `verify-queries.py`, `verify-benchmark.py`, `verify-social.py`, `verify-reactions.py` | Consultas, benchmark, funciones sociales y reacciones | `APROBADO` / `OK` |
+| `verify-separation.py`, `verify-share.py` | Separación entre frontend y API, y acceso compartido | `APROBADO` |
+| `python3 scripts/visual.py` (requiere Chromium y Playwright; `--help` lista los recorridos) | La interfaz en un navegador real | `OK` en cada paso |
 
 ### 8. Declaración de uso de IA
 
