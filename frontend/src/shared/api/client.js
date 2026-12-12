@@ -41,6 +41,7 @@ export async function request(
       window.dispatchEvent(new Event('session-expired'));
     const error = new Error(value?.mensaje || 'No se pudo completar la operación.');
     error.status = response.status;
+    error.errores = value?.errores || {};
     throw error;
   }
   return full ? { data: value, headers: response.headers } : value;

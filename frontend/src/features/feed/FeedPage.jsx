@@ -5,7 +5,7 @@ import Avatar from '../../shared/components/Avatar';
 import Icon from '../../shared/components/Icon';
 import EmptyState from '../../shared/components/EmptyState';
 import Modal from '../../shared/components/Modal';
-import FeedbackForm, { Field } from '../../shared/components/FeedbackForm';
+import FeedbackForm, { Field, SubmitButton } from '../../shared/components/FeedbackForm';
 import { date } from '../../shared/utils/format';
 import * as api from './api';
 import PostReactions from './PostReactions';
@@ -114,10 +114,10 @@ export default function FeedPage() {
                 Cancelar edición
               </button>
             )}
-            <button className="primary" disabled={busy || !text.trim()}>
+            <SubmitButton className="primary" busy={busy} disabled={!text.trim()}>
               <Icon name="send" size={17} />
               {busy ? 'Guardando…' : editing ? 'Guardar cambios' : 'Publicar'}
-            </button>
+            </SubmitButton>
           </div>
         </FeedbackForm>
         <div className="query-controls">

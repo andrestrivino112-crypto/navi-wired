@@ -11,9 +11,10 @@ import * as api from './api';
 
 export default function ContactsPage() {
   const [query, setQuery] = useState(''), [field, setField] = useState('todos'), [sort, setSort] = useState('id:asc');
+  const [origin, setOrigin] = useState(''), [origins, setOrigins] = useState([]);
   const settled = useDebouncedValue(query);
   const [order, direction] = sort.split(':');
-  const collection = usePagedCollection(api.listContactsPage, { buscar: settled, campo: field, orden: order, direccion: direction });
+  const collection = usePagedCollection(api.listContactsPage, { buscar: settled, campo: field, orden: order, direccion: direction, origen: origin });
   const { items: contacts, loading } = collection;
   const [operationError, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -25,8 +26,12 @@ export default function ContactsPage() {
   const load = collection.reload;
   useEffect(() => {
     alive.current = true;
+    const controller = new AbortController();
+    // Catálogo de la tabla relacionada `origen`: alimenta el filtro y la columna.
+    api.listOrigins(controller.signal).then(setOrigins).catch(() => {});
     return () => {
       alive.current = false;
+      controller.abort();
     };
   }, []);
   const open = async (id, detail = false) => {
@@ -102,6 +107,14 @@ export default function ContactsPage() {
               <option value="apellido">Apellido</option><option value="correo">Correo</option><option value="telefono">Teléfono</option>
             </select>
           </label>
+          <label className="query-filter">Origen
+            <select id="contact-origin" aria-label="Origen de contactos" value={origin} onChange={(event) => setOrigin(event.target.value)}>
+              <option value="">Todos los orígenes</option>
+              {origins.map((item) => (
+                <option key={item.codigo} value={item.codigo}>{item.nombre}</option>
+              ))}
+            </select>
+          </label>
           <label className="query-filter">Ordenar por
             <select aria-label="Orden de contactos" value={sort} onChange={(event) => setSort(event.target.value)}>
               <option value="id:asc">ID ascendente</option><option value="nombre:asc">Nombre A–Z</option>
@@ -116,17 +129,17 @@ export default function ContactsPage() {
         ) : !filtered.length ? (
           <EmptyState
             icon="contacts"
-            title={query.trim() ? 'No hay coincidencias.' : 'Tu directorio está vacío.'}
+            title={query.trim() || origin ? 'No hay coincidencias.' : 'Tu directorio está vacío.'}
             action={
-              !query.trim() && (
+              !query.trim() && !origin && (
                 <button className="primary" onClick={() => open()}>
                   Crear mi primer contacto
                 </button>
               )
             }
           >
-            {query.trim()
-              ? 'Prueba con otro nombre o correo.'
+            {query.trim() || origin
+              ? 'Prueba con otro nombre, correo u origen.'
               : 'Guarda un nombre y un correo para empezar.'}
           </EmptyState>
         ) : (
@@ -134,7 +147,7 @@ export default function ContactsPage() {
             <table>
               <thead>
                 <tr>
-                  {['ID', 'Nombre', 'Apellido', 'Correo', 'Teléfono', 'Acciones'].map((label) => (
+                  {['ID', 'Nombre', 'Apellido', 'Correo', 'Teléfono', 'Origen', 'Acciones'].map((label) => (
                     <th key={label}>{label}</th>
                   ))}
                 </tr>
@@ -147,6 +160,10 @@ export default function ContactsPage() {
                     <td>{contact.apellido}</td>
                     <td>{contact.correo}</td>
                     <td>{contact.telefono || '—'}</td>
+                    <td className="contact-origin" data-origen={contact.origen}>
+                      {contact.origenNombre}
+                      {contact.codigoExterno && <small> · {contact.codigoExterno}</small>}
+                    </td>
                     <td>
                       <div className="row-actions">
                         <button

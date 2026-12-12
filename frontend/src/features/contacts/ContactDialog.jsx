@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import Modal from '../../shared/components/Modal';
-import FeedbackForm, { Field } from '../../shared/components/FeedbackForm';
+import FeedbackForm, { Field, SubmitButton } from '../../shared/components/FeedbackForm';
 import { saveContact } from './api';
 
+const CAMPOS = ['nombre', 'apellido', 'correo', 'telefono'];
 const formatoTelefono = String.raw` *\+?[ .\(\)\-]*[0-9][0-9 .\(\)\-]*(?:(?:[Ee][Xx][Tt]\.?|[Xx]) *[0-9]+)? *`;
 export default function ContactDialog({ contact, detail, onClose, onSaved }) {
   const [readonly, setReadonly] = useState(detail),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const [correoError, setCorreoError] = useState('');
+  const [serverErrors, setServerErrors] = useState({});
   const [telefono, setTelefono] = useState(contact.telefono || '');
   const submit = async (event) => {
     event.preventDefault();
@@ -19,7 +20,12 @@ export default function ContactDialog({ contact, detail, onClose, onSaved }) {
       await saveContact(contact.id, values);
       onSaved();
     } catch (e) {
-      if (e.status === 409) setCorreoError(e.message);
+      // El back responde {mensaje, errores:{campo: mensaje}}: cada mensaje va en su campo.
+      const porCampo = Object.fromEntries(
+        Object.entries(e.errores || {}).filter(([campo]) => CAMPOS.includes(campo)),
+      );
+      if (Object.keys(porCampo).length) setServerErrors(porCampo);
+      else if (e.status === 409) setServerErrors({ correo: e.message });
       else setError(e.message);
     } finally {
       setBusy(false);
@@ -32,7 +38,10 @@ export default function ContactDialog({ contact, detail, onClose, onSaved }) {
     >
       <FeedbackForm className="modal-body" id="contact-form" onSubmit={submit}>
         <p className="hint">
-          {contact.id ? 'Registro / ' + contact.id : 'Nombre, apellido y correo son obligatorios.'}
+          {contact.id
+            ? 'Registro / ' + contact.id + ' · Origen: ' + (contact.origenNombre || 'NAVI') +
+              (contact.codigoExterno ? ' (' + contact.codigoExterno + ')' : '')
+            : 'Nombre, apellido y correo son obligatorios.'}
         </p>
         <div className="form-grid">
           {[
@@ -50,9 +59,9 @@ export default function ContactDialog({ contact, detail, onClose, onSaved }) {
                 type={name === 'correo' ? 'email' : name === 'telefono' ? 'tel' : 'text'}
                 defaultValue={name === 'telefono' ? undefined : contact[name] || ''}
                 value={name === 'telefono' ? telefono : undefined}
-                fieldError={name === 'correo' ? correoError : ''}
+                fieldError={serverErrors[name] || ''}
                 onChange={(event) => {
-                  if (name === 'correo') setCorreoError('');
+                  setServerErrors(({ [name]: _resuelto, ...resto }) => resto);
                   if (name === 'telefono') setTelefono(event.target.value);
                 }}
                 pattern={
@@ -84,9 +93,9 @@ export default function ContactDialog({ contact, detail, onClose, onSaved }) {
               Editar contacto
             </button>
           ) : (
-            <button key="save" type="submit" id="contact-save" className="primary" disabled={busy}>
+            <SubmitButton key="save" id="contact-save" className="primary" busy={busy}>
               {busy ? 'Guardando…' : 'Guardar contacto'}
-            </button>
+            </SubmitButton>
           )}
         </div>
       </FeedbackForm>

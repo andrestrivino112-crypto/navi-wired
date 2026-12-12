@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from '../../app/providers/SessionProvider';
 import Icon from '../../shared/components/Icon';
 import WiredBackdrop from '../../shared/components/WiredBackdrop';
-import FeedbackForm, { Field } from '../../shared/components/FeedbackForm';
+import FeedbackForm, { Field, SubmitButton } from '../../shared/components/FeedbackForm';
 import { comprobarFormato, verificarCedula } from './cedula';
 export default function AuthPage() {
   const session = useSession();
@@ -258,14 +258,19 @@ export default function AuthPage() {
                   Reintentar conexión
                 </button>
               )}
-              <button id="auth-submit" className="primary wide" disabled={busy || !session.ready}>
+              <SubmitButton
+                id="auth-submit"
+                className="primary wide"
+                busy={busy}
+                disabled={!session.ready}
+              >
                 {busy
                   ? 'Procesando…'
                   : !session.ready && !session.error
                     ? 'Preparando conexión…'
                     : accion}
                 <Icon name="arrow" size={18} />
-              </button>
+              </SubmitButton>
             </FeedbackForm>
             <p className="auth-foot">
               <span className="status-light" /> Tu cuenta y tus conversaciones se guardan.
