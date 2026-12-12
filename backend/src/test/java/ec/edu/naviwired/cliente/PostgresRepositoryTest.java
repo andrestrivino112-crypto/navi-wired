@@ -1,9 +1,13 @@
 package ec.edu.naviwired.cliente;
 
+import ec.edu.naviwired.cliente.exception.ClienteDuplicadoException;
+import ec.edu.naviwired.cliente.exception.ClienteNoEncontradoException;
+
 import ec.edu.naviwired.cliente.dto.request.ClienteRequest;
 import ec.edu.naviwired.cliente.model.Cliente;
 import ec.edu.naviwired.cliente.repository.*;
 import ec.edu.naviwired.cliente.service.*;
+import jakarta.validation.Validation;
 import ec.edu.naviwired.seguridad.repository.JdbcUsuarioRepository;
 import ec.edu.naviwired.publicacion.repository.JdbcPublicacionRepository;
 import ec.edu.naviwired.publicacion.service.PublicacionService;
@@ -26,16 +30,20 @@ class PostgresRepositoryTest {
         ds=new DriverManagerDataSource(System.getenv("TEST_DB_URL"),System.getenv("TEST_DB_USER"),System.getenv("TEST_DB_PASSWORD"));
         repo=new JdbcClienteRepository(ds);
     }
-    private Cliente crear(String correo) { return repo.save(new Cliente(null,"María","Pérez",correo,"")); }
+    private Cliente crear(String correo) { return repo.save(Cliente.nuevo("María","Pérez",correo,"","NAVI",null)); }
+    private static ClienteService servicio() {
+        var validador=new ValidadorClienteImpl(Validation.buildDefaultValidatorFactory().getValidator());
+        return new ClienteServiceImpl(repo,new JdbcClienteExternoRepository(ds),new JdbcOrigenRepository(ds),validador,new ClasificadorLote(validador));
+    }
     @Test void crudYCorreoPropio() {
         String correo=UUID.randomUUID()+"@test.local";
         Cliente c=crear(correo);
         try {
             assertNotNull(c.id());assertTrue(repo.existsByCorreo(correo));assertFalse(repo.existsByCorreoAndIdNot(correo,c.id()));
-            var service=new ClienteService(repo);
+            var service=servicio();
             var actualizado=service.actualizarCliente(c.id(),new ClienteRequest("  María José "," Pérez ",correo.toUpperCase(Locale.ROOT),null));
             assertEquals("María José",repo.findById(c.id()).orElseThrow().nombre());assertEquals("",actualizado.telefono());
-            assertTrue(repo.findAll().stream().anyMatch(v->v.id().equals(c.id())));
+            assertTrue(repo.findAll(Integer.MAX_VALUE).stream().anyMatch(v->v.id().equals(c.id())));
         } finally { assertTrue(repo.deleteById(c.id()));assertFalse(repo.deleteById(c.id())); }
     }
     @Test void uniqueResisteConcurrencia() throws Exception {
@@ -45,11 +53,11 @@ class PostgresRepositoryTest {
             for(int i=0;i<8;i++) tareas.add(()->{try{crear(correo);return true;}catch(ClienteDuplicadoException e){return false;}});
             long exitos=0;for(var f:pool.invokeAll(tareas)) if(f.get()) exitos++;
             assertEquals(1,exitos);
-        } finally { repo.findAll().stream().filter(v->v.correo().equals(correo)).forEach(v->repo.deleteById(v.id())); }
+        } finally { repo.findAll(Integer.MAX_VALUE).stream().filter(v->v.correo().equals(correo)).forEach(v->repo.deleteById(v.id())); }
     }
     @Test void filasAfectadasDetectanAusencia() {
-        assertFalse(repo.update(new Cliente(Long.MAX_VALUE,"A","B","a@b.co","")));assertFalse(repo.deleteById(Long.MAX_VALUE));
-        assertThrows(ClienteNoEncontradoException.class,()->new ClienteService(repo).actualizarCliente(Long.MAX_VALUE,new ClienteRequest("A","B","a@b.co","")));
+        assertFalse(repo.update(new Cliente(Long.MAX_VALUE,"A","B","a@b.co","","NAVI",null,null)));assertFalse(repo.deleteById(Long.MAX_VALUE));
+        assertThrows(ClienteNoEncontradoException.class,()->servicio().actualizarCliente(Long.MAX_VALUE,new ClienteRequest("A","B","a@b.co","")));
     }
     @Test void chatHaceRollbackDelParYPublicacionValidaAutor() throws Exception {
         var usuarios=new JdbcUsuarioRepository(ds);String uid=UUID.randomUUID().toString().substring(0,8);

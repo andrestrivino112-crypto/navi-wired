@@ -1,7 +1,7 @@
 package ec.edu.naviwired.shared.http;
 
 import ec.edu.naviwired.shared.exception.*;
-import ec.edu.naviwired.shared.dto.response.ErrorResponse;
+import ec.edu.naviwired.shared.dto.response.ApiError;
 import jakarta.servlet.http.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +25,7 @@ public class JsonHttp {
         catch (ConflictoException e) { error(res, 409, e.getMessage()); }
         catch (PermisoException e) { error(res, 403, e.getMessage()); }
         catch (JacksonException e) { error(res, 400, "El JSON enviado no es válido"); }
+        catch (ValidacionException e) { escribir(res, 400, new ApiError(e.getMessage(), e.errores())); }
         catch (IllegalArgumentException e) { error(res, 400, e.getMessage()); }
         catch (RuntimeException e) {
             LOG.error("Error inesperado al procesar una petición", e);
@@ -38,7 +39,7 @@ public class JsonHttp {
         mapper.writeValue(res.getOutputStream(), contenido);
     }
     public void error(HttpServletResponse res, int estado, String mensaje) throws IOException {
-        escribir(res, estado, new ErrorResponse(mensaje));
+        escribir(res, estado, new ApiError(mensaje));
     }
     public boolean exigirJson(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String tipo = req.getContentType();

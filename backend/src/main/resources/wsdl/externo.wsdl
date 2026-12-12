@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:naviwired:externo"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             targetNamespace="urn:naviwired:externo" name="Externo">
+  <documentation>Clientes de NAVI WIRED para un sistema externo. Toda petición necesita la cabecera X-Api-Key.
+    Registrar crea clientes (los mismos que el CRUD del front principal, con las mismas reglas) y admite de 1 a 2000 por
+    mensaje (cuerpo de hasta 2 MiB, con Content-Length). Es idempotente: un cliente se identifica por (sistema, codigoExterno),
+    así que reenviarlo se cuenta como duplicado; un correo que ya es de otro cliente se informa como rechazo.
+    Un registro inválido responde un Fault Client y no se guarda ninguno del mensaje.
+    Consultar devuelve el total del sistema y, con codigoExterno (dentro del sistema) y/o correo (en todo NAVI), hasta 20 clientes con su origen.
+    Si el servicio está saturado responde 503 con un Fault de detalle OCUPADO y la cabecera Retry-After.</documentation>
+  <types>
+    <xs:schema targetNamespace="urn:naviwired:externo" elementFormDefault="qualified">
+      <xs:complexType name="RegistroExterno"><xs:sequence>
+        <xs:element name="codigoExterno" type="xs:string"/>
+        <xs:element name="nombre" type="xs:string"/>
+        <xs:element name="apellido" type="xs:string"/>
+        <xs:element name="correo" type="xs:string"/>
+        <xs:element name="telefono" type="xs:string" minOccurs="0"/>
+      </xs:sequence></xs:complexType>
+
+      <xs:complexType name="ClienteConsultado"><xs:sequence>
+        <xs:element name="codigoExterno" type="xs:string" minOccurs="0"/>
+        <xs:element name="nombre" type="xs:string"/>
+        <xs:element name="apellido" type="xs:string"/>
+        <xs:element name="correo" type="xs:string"/>
+        <xs:element name="telefono" type="xs:string" minOccurs="0"/>
+        <xs:element name="origen" type="xs:string"/>
+      </xs:sequence></xs:complexType>
+
+      <xs:element name="Consultar">
+        <xs:complexType><xs:sequence>
+          <xs:element name="sistema" type="xs:string"/>
+          <xs:element name="codigoExterno" type="xs:string" minOccurs="0"/>
+          <xs:element name="correo" type="xs:string" minOccurs="0"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="ConsultarResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="total" type="xs:long"/>
+          <xs:element name="registro" type="tns:ClienteConsultado" minOccurs="0" maxOccurs="20"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+
+      <xs:element name="Registrar">
+        <xs:complexType><xs:sequence>
+          <xs:element name="sistema" type="xs:string"/>
+          <xs:element name="registro" type="tns:RegistroExterno" minOccurs="1" maxOccurs="2000"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="RegistrarResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="recibidos" type="xs:int"/>
+          <xs:element name="insertados" type="xs:int"/>
+          <xs:element name="duplicados" type="xs:int"/>
+          <xs:element name="rechazados" type="xs:int"/>
+          <xs:element name="rechazo" minOccurs="0" maxOccurs="20">
+            <xs:complexType><xs:sequence>
+              <xs:element name="posicion" type="xs:int"/>
+              <xs:element name="codigoExterno" type="xs:string" minOccurs="0"/>
+              <xs:element name="motivo" type="xs:string"/>
+            </xs:sequence></xs:complexType>
+          </xs:element>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="ConsultarSolicitud"><part name="parameters" element="tns:Consultar"/></message>
+  <message name="ConsultarRespuesta"><part name="parameters" element="tns:ConsultarResponse"/></message>
+  <message name="RegistrarSolicitud"><part name="parameters" element="tns:Registrar"/></message>
+  <message name="RegistrarRespuesta"><part name="parameters" element="tns:RegistrarResponse"/></message>
+  <portType name="ExternoPortType">
+    <operation name="Consultar"><input message="tns:ConsultarSolicitud"/><output message="tns:ConsultarRespuesta"/></operation>
+    <operation name="Registrar"><input message="tns:RegistrarSolicitud"/><output message="tns:RegistrarRespuesta"/></operation>
+  </portType>
+  <binding name="ExternoBinding" type="tns:ExternoPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Consultar">
+      <soap:operation soapAction="urn:naviwired:externo:Consultar"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="Registrar">
+      <soap:operation soapAction="urn:naviwired:externo:Registrar"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="ExternoService"><port name="ExternoPort" binding="tns:ExternoBinding">
+    <soap:address location="/api/soap/externo"/>
+  </port></service>
+</definitions>

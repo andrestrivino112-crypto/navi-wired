@@ -16,18 +16,26 @@ public class ClienteServlet extends HttpServlet {
     public ClienteServlet(ClienteService service, ConsultaClientesService consultas, JsonHttp json) { this.service = service; this.consultas=consultas; this.json = json; }
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         json.atender(res, () -> {
+            if ("/origenes".equals(req.getPathInfo())) {
+                // Catálogo de la tabla relacionada: alimenta el filtro «Origen» del listado.
+                json.escribir(res, 200, service.listarOrigenes().stream().map(ClienteDtoMapper::toResponse).toList());
+                return;
+            }
             Long id = json.id(req, false);
             if (id == null) {
                 var parametros=new ParametrosConsulta(req);
-                if(parametros.tiene("buscar","campo","orden","direccion","pagina","tamano")) {
+                if(parametros.tiene("buscar","campo","orden","direccion","origen","pagina","tamano")) {
                     var pagina=consultas.consultar(ClienteConsultaRequest.desde(parametros));
                     PaginacionHttp.aplicar(res,pagina);
                     res.setHeader("X-Total-Clientes",String.valueOf(pagina.total()));
                     json.escribir(res,200,pagina.elementos().stream().map(ClienteDtoMapper::toResponse).toList());
                     return;
                 }
+                // Sin parámetros: el contrato académico devuelve la lista, acotada para que una tabla enorme no colapse la API.
                 var clientes = service.listarClientes();
-                res.setHeader("X-Total-Clientes", String.valueOf(clientes.size()));
+                long total = service.contarClientes();
+                res.setHeader("X-Total-Clientes", String.valueOf(total));
+                if (total > clientes.size()) res.setHeader("X-Lista-Truncada", "true");
                 json.escribir(res, 200, clientes.stream().map(ClienteDtoMapper::toResponse).toList());
             } else json.escribir(res, 200, ClienteDtoMapper.toResponse(service.obtenerCliente(id)));
         });
