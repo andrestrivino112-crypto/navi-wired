@@ -26,8 +26,8 @@ with tempfile.TemporaryDirectory(prefix='navi-queries-') as temporary:
         ua=a.register('consulta_a');ub=b.register('consulta_b')
         check('password' not in ua and 'passwordHash' not in ua,'UsuarioResponse no expone credenciales')
         sql=f"""
-        INSERT INTO cliente(nombre,apellido,correo,telefono)
-        SELECT 'Nombre'||lpad(n::text,2,'0'),'Apellido'||lpad(n::text,2,'0'),'persona'||n||'@query.test',n::text
+        INSERT INTO cliente(nombre,apellido,correo,telefono,origen_id)
+        SELECT 'Nombre'||lpad(n::text,2,'0'),'Apellido'||lpad(n::text,2,'0'),'persona'||n||'@query.test',n::text,(SELECT id FROM origen WHERE codigo='NAVI')
         FROM generate_series(1,75) n;
         INSERT INTO publicacion(usuario_id,contenido)
         SELECT CASE WHEN n%2=0 THEN {ua['id']} ELSE {ub['id']} END,'Mensaje '||lpad(n::text,2,'0')
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='navi-queries-') as temporary:
         """
         run(['psql','-d','navi_queries','-v','ON_ERROR_STOP=1','-c',sql],env=pg,stdout=subprocess.DEVNULL)
         legacy,_,_=a.request('GET','/api/clientes',name='Contrato académico sin parámetros conserva array completo')
-        check(len(legacy)==75 and set(legacy[0])=={'id','nombre','apellido','correo','telefono'},'ClienteResponse conserva contrato')
+        check(len(legacy)==75 and set(legacy[0])=={'id','nombre','apellido','correo','telefono','origen','origenNombre','codigoExterno'},'ClienteResponse conserva contrato')
         first,h,_=get(a,'/api/clientes',pagina=1,tamano=10)
         check(len(first)==10 and h['X-Total-Clientes']=='75' and h['X-Total-Paginas']=='8' and h['X-Hay-Siguiente']=='true','Metadatos reales del COUNT SQL')
         last,h,_=get(a,'/api/clientes',pagina=8,tamano=10)
