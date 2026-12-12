@@ -59,7 +59,7 @@ def database(env, name):
 
 
 def app(env, port, log, academic=False, provider='rules', ollama_url='http://127.0.0.1:1', ollama_model='unavailable-test-model'):
-    app_env = {**env, 'DEBUG': 'false', 'SERVER_ADDRESS': '127.0.0.1', 'SERVER_PORT': str(port), 'SPRING_PROFILES_ACTIVE': 'academico' if academic else 'dev', 'CHAT_PROVIDER': provider, 'OLLAMA_URL': ollama_url, 'OLLAMA_MODEL': ollama_model}
+    app_env = {**env, 'NAVI_SEMILLA': env.get('NAVI_SEMILLA', 'ninguna'), 'DEBUG': 'false', 'SERVER_ADDRESS': '127.0.0.1', 'SERVER_PORT': str(port), 'SPRING_PROFILES_ACTIVE': 'academico' if academic else 'dev', 'CHAT_PROVIDER': provider, 'OLLAMA_URL': ollama_url, 'OLLAMA_MODEL': ollama_model}
     output = open(log, 'a')
     jar = env.get('NAVI_APP_JAR', str(ROOT / 'backend/target/navi-wired-1.0.0.jar'))
     process = subprocess.Popen(['java', '-jar', jar], env=app_env, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
@@ -105,6 +105,26 @@ def frontend(backend_port, port, log):
             time.sleep(.1)
     stop(process)
     raise RuntimeError(f'No arrancó el frontend. Revisa {log}')
+
+
+def simulador(backend_port, port, log):
+    """Sistema externo simulado: otra aplicación, con su propio puerto, que solo habla SOAP con el backend."""
+    import sys
+    with open(log, 'a') as output:
+        process = subprocess.Popen([sys.executable, str(ROOT / 'simulador/server.py'),
+                                    '--port', str(port), '--backend', f'http://127.0.0.1:{backend_port}'],
+                                   cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
+    for _ in range(80):
+        if process.poll() is not None:
+            raise RuntimeError(f'El simulador se detuvo. Revisa {log}')
+        try:
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/', timeout=1) as response:
+                if response.status == 200:
+                    return process
+        except OSError:
+            time.sleep(.1)
+    stop(process)
+    raise RuntimeError(f'No arrancó el simulador. Revisa {log}')
 
 
 def frontend_dev(backend_port, port, log):

@@ -1,0 +1,172 @@
+[
+ {
+  "campo": "codigoExterno",
+  "valor": "EXT-000001",
+  "valido": true
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "",
+  "valido": false
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "   ",
+  "valido": false
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "con espacio",
+  "valido": false
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "valido": true
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "valido": false
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "ñandú",
+  "valido": false
+ },
+ {
+  "campo": "codigoExterno",
+  "valor": "a.b_c-9",
+  "valido": true
+ },
+ {
+  "campo": "nombre",
+  "valor": "María",
+  "valido": true
+ },
+ {
+  "campo": "nombre",
+  "valor": "   ",
+  "valido": false
+ },
+ {
+  "campo": "nombre",
+  "valor": "",
+  "valido": false
+ },
+ {
+  "campo": "nombre",
+  "valor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "valido": true
+ },
+ {
+  "campo": "nombre",
+  "valor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "valido": false
+ },
+ {
+  "campo": "nombre",
+  "valor": "Zoë <&> \"O'Neil\" 😀",
+  "valido": true
+ },
+ {
+  "campo": "apellido",
+  "valor": "María",
+  "valido": true
+ },
+ {
+  "campo": "apellido",
+  "valor": "   ",
+  "valido": false
+ },
+ {
+  "campo": "apellido",
+  "valor": "",
+  "valido": false
+ },
+ {
+  "campo": "apellido",
+  "valor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "valido": true
+ },
+ {
+  "campo": "apellido",
+  "valor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "valido": false
+ },
+ {
+  "campo": "apellido",
+  "valor": "Zoë <&> \"O'Neil\" 😀",
+  "valido": true
+ },
+ {
+  "campo": "correo",
+  "valor": "a@b.co",
+  "valido": true
+ },
+ {
+  "campo": "correo",
+  "valor": "A@B.CO",
+  "valido": true
+ },
+ {
+  "campo": "correo",
+  "valor": "sin-arroba",
+  "valido": false
+ },
+ {
+  "campo": "correo",
+  "valor": "a@b",
+  "valido": false
+ },
+ {
+  "campo": "correo",
+  "valor": "a b@c.co",
+  "valido": false
+ },
+ {
+  "campo": "correo",
+  "valor": "",
+  "valido": false
+ },
+ {
+  "campo": "correo",
+  "valor": "a@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.co",
+  "valido": true
+ },
+ {
+  "campo": "correo",
+  "valor": "a@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.co",
+  "valido": false
+ },
+ {
+  "campo": "telefono",
+  "valor": "",
+  "valido": true
+ },
+ {
+  "campo": "telefono",
+  "valor": "0991112233",
+  "valido": true
+ },
+ {
+  "campo": "telefono",
+  "valor": "(02) 555-0000 ext 12",
+  "valido": true
+ },
+ {
+  "campo": "telefono",
+  "valor": "abc",
+  "valido": false
+ },
+ {
+  "campo": "telefono",
+  "valor": "11111111111111111111",
+  "valido": true
+ },
+ {
+  "campo": "telefono",
+  "valor": "111111111111111111111",
+  "valido": false
+ }
+]

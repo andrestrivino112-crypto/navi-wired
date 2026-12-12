@@ -3,7 +3,7 @@ import { useSession } from '../../app/providers/SessionProvider';
 import PageHeader from '../../shared/components/PageHeader';
 import Avatar from '../../shared/components/Avatar';
 import Icon from '../../shared/components/Icon';
-import FeedbackForm, { Field } from '../../shared/components/FeedbackForm';
+import FeedbackForm, { Field, SubmitButton } from '../../shared/components/FeedbackForm';
 import * as api from './api';
 
 export default function SettingsPage() {
@@ -173,9 +173,9 @@ export default function SettingsPage() {
                   onChange={(event) => setDescription(event.target.value)}
                 />
               </label>
-              <button className="primary" disabled={busy}>
+              <SubmitButton className="primary" busy={busy}>
                 Guardar perfil
-              </button>
+              </SubmitButton>
             </FeedbackForm>
           </section>
           <section className="surface settings-block">

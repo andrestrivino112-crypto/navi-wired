@@ -3,31 +3,34 @@
 <mapper namespace="ec.edu.naviwired.cliente.mapper.ClienteConsultaMapper">
   <sql id="filtros">
     <where>
+      <if test="consulta.origen != ''">c.origen_id = (SELECT id FROM origen WHERE codigo = #{consulta.origen})</if>
       <if test="consulta.buscar != ''">
         <choose>
-          <when test="consulta.campo == 'nombre'">strpos(lower(nombre),#{consulta.buscar}) &gt; 0</when>
-          <when test="consulta.campo == 'apellido'">strpos(lower(apellido),#{consulta.buscar}) &gt; 0</when>
-          <when test="consulta.campo == 'correo'">strpos(lower(correo),#{consulta.buscar}) &gt; 0</when>
-          <when test="consulta.campo == 'telefono'">strpos(telefono,#{consulta.buscar}) &gt; 0</when>
-          <otherwise>strpos(lower(concat_ws(' ',nombre,apellido,correo,telefono)),#{consulta.buscar}) &gt; 0</otherwise>
+          <when test="consulta.campo == 'nombre'">AND strpos(lower(c.nombre),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'apellido'">AND strpos(lower(c.apellido),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'correo'">AND strpos(lower(c.correo),#{consulta.buscar}) &gt; 0</when>
+          <when test="consulta.campo == 'telefono'">AND strpos(c.telefono,#{consulta.buscar}) &gt; 0</when>
+          <otherwise>AND strpos(lower(concat_ws(' ',c.nombre,c.apellido,c.correo,c.telefono)),#{consulta.buscar}) &gt; 0</otherwise>
         </choose>
       </if>
     </where>
   </sql>
+  <!-- El listado une cliente con su tabla relacionada (origen) para mostrar de dónde llegó cada registro. -->
   <select id="listar" resultType="ec.edu.naviwired.cliente.model.Cliente" timeout="10">
-    SELECT id,nombre,apellido,correo,telefono FROM cliente
+    SELECT c.id,c.nombre,c.apellido,c.correo,c.telefono,o.codigo AS origen,o.nombre AS origen_nombre,c.codigo_externo
+    FROM cliente c JOIN origen o ON o.id = c.origen_id
     <include refid="filtros"/>
     ORDER BY
     <choose>
-      <when test="consulta.orden == 'nombre'">lower(nombre)</when>
-      <when test="consulta.orden == 'apellido'">lower(apellido)</when>
-      <when test="consulta.orden == 'correo'">correo</when>
-      <otherwise>id</otherwise>
+      <when test="consulta.orden == 'nombre'">lower(c.nombre)</when>
+      <when test="consulta.orden == 'apellido'">lower(c.apellido)</when>
+      <when test="consulta.orden == 'correo'">c.correo</when>
+      <otherwise>c.id</otherwise>
     </choose>
-    <choose><when test="consulta.direccion == 'desc'">DESC</when><otherwise>ASC</otherwise></choose>,id ASC
+    <choose><when test="consulta.direccion == 'desc'">DESC</when><otherwise>ASC</otherwise></choose>,c.id ASC
     LIMIT #{consulta.paginacion.tamano} OFFSET #{consulta.paginacion.desplazamiento}
   </select>
   <select id="contar" resultType="long" timeout="10">
-    SELECT count(*) FROM cliente <include refid="filtros"/>
+    SELECT count(*) FROM cliente c <include refid="filtros"/>
   </select>
 </mapper>

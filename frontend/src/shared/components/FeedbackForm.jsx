@@ -1,6 +1,7 @@
-import { createContext, useContext, useId, useState } from 'react';
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 
 const Feedback = createContext({});
+const Validity = createContext(false);
 const keyOf = (field) => field.name || field.id;
 
 function inspect(field) {
@@ -27,10 +28,21 @@ function inspect(field) {
   return field.validity.valid ? '' : field.validationMessage;
 }
 
+const controls = (form) =>
+  [...form.elements].filter((field) => field.willValidate && field.matches('input, textarea, select'));
+const hasErrors = (form) =>
+  controls(form).some((field) => inspect(field) || field.dataset.fieldError);
+
 export default function FeedbackForm({ onSubmit, children, ...props }) {
   const [fields, setFields] = useState({});
+  const [invalid, setInvalid] = useState(false);
+  const form = useRef(null);
+  const review = () => form.current && setInvalid(hasErrors(form.current));
+  // Después de cada render: cubre valores iniciales, props que cambian y errores que llegan del servidor.
+  useLayoutEffect(review);
   function inspectEvent(event) {
     const field = event.target;
+    review();
     if (!field.hasAttribute('data-live-field') || !field.willValidate) return;
     const result = { value: field.value, error: inspect(field) };
     setFields((previous) => ({ ...previous, [keyOf(field)]: result }));
@@ -39,8 +51,7 @@ export default function FeedbackForm({ onSubmit, children, ...props }) {
     event.preventDefault();
     const results = {};
     let firstInvalid;
-    for (const field of event.currentTarget.elements) {
-      if (!field.willValidate || !field.matches('input, textarea, select')) continue;
+    for (const field of controls(event.currentTarget)) {
       const error = inspect(field);
       results[keyOf(field)] = { value: field.value, error };
       if (error || field.dataset.fieldError) firstInvalid ??= field;
@@ -55,9 +66,18 @@ export default function FeedbackForm({ onSubmit, children, ...props }) {
   }
   return (
     <Feedback.Provider value={fields}>
-      <form {...props} noValidate onInput={inspectEvent} onBlur={inspectEvent} onSubmit={submit}>
-        {children}
-      </form>
+      <Validity.Provider value={invalid}>
+        <form
+          {...props}
+          ref={form}
+          noValidate
+          onInput={inspectEvent}
+          onBlur={inspectEvent}
+          onSubmit={submit}
+        >
+          {children}
+        </form>
+      </Validity.Provider>
     </Feedback.Provider>
   );
 }
@@ -104,5 +124,21 @@ export function Field({
         {message || ''}
       </small>
     </>
+  );
+}
+
+/** Botón de envío: queda deshabilitado mientras algún campo del formulario tenga un error. */
+export function SubmitButton({ busy = false, disabled = false, title, children, ...props }) {
+  const invalid = useContext(Validity);
+  const blocked = invalid || busy || disabled;
+  return (
+    <button
+      {...props}
+      type="submit"
+      disabled={blocked}
+      title={invalid && !busy ? 'Corrige los campos marcados para continuar.' : title}
+    >
+      {children}
+    </button>
   );
 }

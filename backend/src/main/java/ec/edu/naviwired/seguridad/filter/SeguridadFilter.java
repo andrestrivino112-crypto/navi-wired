@@ -23,6 +23,9 @@ public class SeguridadFilter implements Filter {
         String ruta=req.getRequestURI().substring(req.getContextPath().length());
         if(!ruta.startsWith("/api/")) { chain.doFilter(req,res); return; }
         res.setHeader("Cache-Control","no-store");
+        // Sistema externo simulado: sin sesión ni CSRF; ExternoFiltro autentica con X-Api-Key y acota el cuerpo.
+        if ((ruta.equals("/api/soap/externo") && req.getMethod().equals("POST"))
+                || (ruta.equals("/api/soap/externo.wsdl") && req.getMethod().equals("GET"))) { chain.doFilter(req,res); return; }
         boolean lectura=Set.of("GET","HEAD","OPTIONS").contains(req.getMethod());
         boolean local=Set.of("127.0.0.1","::1","0:0:0:0:0:0:0:1").contains(req.getRemoteAddr());
         boolean clientes=ruta.equals("/api/clientes") || ruta.startsWith("/api/clientes/");
